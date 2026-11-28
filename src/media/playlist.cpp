@@ -18,7 +18,6 @@ using namespace Qt::StringLiterals;
 Playlist::Playlist(const QString& filepath)
     : fp(filepath)
 {
-    // TODO: Construct from saved information in QSettings?
     num_playlists++;
     QFileInfo fi(filepath);
     name = fi.baseName();
@@ -33,6 +32,19 @@ bool Playlist::empty() const
 const QVector<Song>& Playlist::get_songs() const
 {
     return songs;
+}
+
+const QHash<QString, qsizetype>& Playlist::get_song_histogram()
+{
+    // Reuse previously computed histogram
+    if(!song_histogram.isEmpty())
+        return song_histogram;
+
+    song_histogram.reserve(songs.size());
+    for(const auto& song : std::as_const(songs))
+        ++song_histogram[song.path];
+
+    return song_histogram;
 }
 
 void Playlist::set_songs(QVector<Song> other)
