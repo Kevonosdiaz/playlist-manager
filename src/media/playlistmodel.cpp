@@ -1,6 +1,8 @@
 #include "playlistmodel.h"
 #include "../utils/settings.h"
 
+#include <QFileInfo>
+
 PlaylistModel::PlaylistModel(QObject* parent)
     : QAbstractListModel(parent) { };
 

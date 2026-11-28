@@ -67,6 +67,7 @@ void Playlist::parse_m3u()
 {
     QFile       f(fp);
     QStringList lines;
+    const QDir  base_dir(QFileInfo(fp).absolutePath());
     is_ext = false;
     if(f.open(QIODevice::ReadOnly | QIODevice::Text))
     {
@@ -146,7 +147,9 @@ void Playlist::parse_m3u()
                 if(l.isEmpty())
                     continue;
 
-                s.path = l;
+                // Normalize to absolute path immediately
+                QFileInfo song_info(base_dir, l);
+                s.path = song_info.absoluteFilePath();
                 songs.push_back(s);
                 s = {};
             }
@@ -159,10 +162,9 @@ void Playlist::parse_m3u()
 }
 
 // Retag an individual song, to be called concurrently when tagging all songs
-Song Playlist::tag_song(Song s, const QDir& base_dir)
+Song Playlist::tag_song(Song s)
 {
-    QFileInfo song_info(base_dir, s.path);
-    auto      res = path_to_song(song_info.absoluteFilePath());
+    auto res = path_to_song(s.path);
 
     // Could log/keep count of failed tag attempts
     if(!res)
@@ -186,6 +188,5 @@ Song Playlist::tag_song(Song s, const QDir& base_dir)
 // Hooks up to a QFutureWatcher on GUI side in mainwindow to replace playlist songs
 QFuture<Song> Playlist::tag_all_songs() const
 {
-    const QDir base_dir(QFileInfo(fp).absolutePath());
-    return QtConcurrent::mapped(songs, [base_dir](const Song& s) { return tag_song(s, base_dir); });
+    return QtConcurrent::mapped(songs, [](const Song& s) { return tag_song(s); });
 }

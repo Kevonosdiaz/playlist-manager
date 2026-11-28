@@ -2,7 +2,6 @@
 #define PLAYLIST_H
 
 #include "song.h"
-#include <QDir>
 #include <QFuture>
 #include <QString>
 #include <QVector>
@@ -29,7 +28,7 @@ private:
     QVector<Song>          songs;
 
     void        parse_m3u();
-    static Song tag_song(Song s, const QDir& base_dir);
+    static Song tag_song(Song s);
 };
 
 #endif /* PLAYLIST_H */
