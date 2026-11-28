@@ -29,6 +29,8 @@ namespace
         QString dir = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
         return dir.isEmpty() ? QDir::homePath() : dir;
     }
+
+    QString default_edit_string = u"*Editing Playlist: %1"_s;
 }
 
 MainWindow::MainWindow(QWidget* parent)
@@ -246,6 +248,7 @@ void MainWindow::setup_views()
     // Setup song viewer (QTableView)
     ui->songViewer->setIconSize(QSize(ART_SIZE, ART_SIZE));
     ui->songViewer->setModel(song_model);
+    ui->editLabel->setVisible(false);
 
     // Fix row height based on album art size, let non art columns be resized
     ui->songViewer->verticalHeader()->setDefaultSectionSize(ART_SIZE + 8);
@@ -308,6 +311,20 @@ void MainWindow::setup_model_view_connections()
             &QWidget::customContextMenuRequested,
             this,
             &MainWindow::show_playlist_ctx_menu);
+
+    connect(playlist_model,
+            &PlaylistModel::edit_target_changed,
+            this,
+            [this](const QModelIndex& target) {
+                ui->editLabel->setVisible(target.isValid());
+                // Clear any existing mention of playlist being edited
+                if(!target.isValid())
+                    return;
+
+                // Set new edit target
+                ui->editLabel->setText(
+                    default_edit_string.arg(playlist_model->at(target.row()).get_name()));
+            });
 
     connect(
         ui->fileExplorer, &QAbstractItemView::doubleClicked, this, &MainWindow::open_explorer_dir);

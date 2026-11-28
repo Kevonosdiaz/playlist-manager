@@ -50,6 +50,9 @@ bool PlaylistModel::setData(const QModelIndex& idx, const QVariant& val, int rol
     if(old_target.isValid() && old_target != idx)
         emit dataChanged(old_target, old_target, {IsEditTargetRole});
     emit dataChanged(idx, idx, {IsEditTargetRole});
+
+    if(old_target != edit_target)
+        emit edit_target_changed(edit_target);
     return true;
 }
 
@@ -58,9 +61,14 @@ bool PlaylistModel::removeRows(int row, int count, const QModelIndex& parent)
     // NOTE: Flat lists should have no valid parent
     if(parent.isValid() || count <= 0 || row < 0 || row + count > playlists.size())
         return false;
+    bool had_edit_target = edit_target.isValid();
     beginRemoveRows(QModelIndex(), row, row + count - 1);
     playlists.remove(row, count);
     endRemoveRows();
+
+    // Edit target was removed & invalidated
+    if(had_edit_target && !edit_target.isValid())
+        emit edit_target_changed(QModelIndex());
     return true;
 }
 

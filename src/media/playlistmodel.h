@@ -27,10 +27,14 @@ public:
     const Playlist& at(int row) const;
     QModelIndex     first() const;
     QModelIndex     last() const;
+    QModelIndex     get_edit_target(const QModelIndex& target);
     int             find(const QString& path) const;
     void            set_songs(int row, QVector<Song> other_songs);
     void            save_playlists();
     void            restore_playlists();
+
+signals:
+    void edit_target_changed(const QModelIndex& target);
 
 private:
     QList<Playlist>       playlists;
