@@ -90,7 +90,8 @@ private slots:
     void plain_m3u_lists_paths_in_order()
     {
         auto pl = make_playlist("one.mp3\nsub/two.flac\n/abs/three.ogg\n");
-        QCOMPARE(paths(pl), (QStringList{u"one.mp3"_s, u"sub/two.flac"_s, u"/abs/three.ogg"_s}));
+        QCOMPARE(paths(pl),
+                 (QStringList{path(u"one.mp3"_s), path(u"sub/two.flac"_s), u"/abs/three.ogg"_s}));
         for(const auto& song : pl.get_songs())
         {
             QVERIFY(song.title.isEmpty());
@@ -102,20 +103,20 @@ private slots:
     {
         // Without the #EXTM3U header, every '#' line is a comment, including #EXTINF
         auto pl = make_playlist("# my playlist\n#EXTINF:10,A - B\none.mp3\n");
-        QCOMPARE(paths(pl), QStringList{u"one.mp3"_s});
+        QCOMPARE(paths(pl), QStringList{path(u"one.mp3"_s)});
         QVERIFY(pl.get_songs().first().title.isEmpty());
     }
 
     void missing_trailing_newline()
     {
         QCOMPARE(paths(make_playlist("one.mp3\ntwo.mp3")),
-                 (QStringList{u"one.mp3"_s, u"two.mp3"_s}));
+                 (QStringList{path(u"one.mp3"_s), path(u"two.mp3"_s)}));
     }
 
     void crlf_line_endings()
     {
         auto pl = make_playlist("#EXTM3U\r\n#EXTINF:10,Artist - Title\r\none.mp3\r\n");
-        QCOMPARE(paths(pl), QStringList{u"one.mp3"_s});
+        QCOMPARE(paths(pl), QStringList{path(u"one.mp3"_s)});
         QCOMPARE(pl.get_songs().first().title, u"Title"_s);
     }
 
@@ -123,13 +124,13 @@ private slots:
     {
         // Includes a whitespace-only line, which must be treated the same as an empty one
         auto pl = make_playlist("one.mp3\n\n   \t\ntwo.mp3\n\n");
-        QCOMPARE(paths(pl), (QStringList{u"one.mp3"_s, u"two.mp3"_s}));
+        QCOMPARE(paths(pl), (QStringList{path(u"one.mp3"_s), path(u"two.mp3"_s)}));
     }
 
     void blank_line_between_extinf_and_path_keeps_metadata()
     {
         auto pl = make_playlist("#EXTM3U\n#EXTINF:10,Artist - Title\n\none.mp3\n");
-        QCOMPARE(paths(pl), QStringList{u"one.mp3"_s});
+        QCOMPARE(paths(pl), QStringList{path(u"one.mp3"_s)});
         QCOMPARE(pl.get_songs().first().title, u"Title"_s);
     }
 
@@ -143,7 +144,7 @@ private slots:
         QCOMPARE(s.artist, u"Daft Punk"_s);
         QCOMPARE(s.title, u"One More Time"_s);
         QCOMPARE(s.duration_sec, 215u);
-        QCOMPARE(s.path, u"one.mp3"_s);
+        QCOMPARE(s.path, path(u"one.mp3"_s));
     }
 
     void extinf_title_only()
@@ -165,7 +166,7 @@ private slots:
     void extinf_without_comma_is_ignored()
     {
         auto pl = make_playlist("#EXTM3U\n#EXTINF:123\none.mp3\n");
-        QCOMPARE(paths(pl), QStringList{u"one.mp3"_s});
+        QCOMPARE(paths(pl), QStringList{path(u"one.mp3"_s)});
         QCOMPARE(pl.get_songs().first().duration_sec, 0u);
     }
 
@@ -192,14 +193,14 @@ private slots:
                                 "http://example.com/a.mp3\n"
                                 "rtsp://example.com/b\n"
                                 "local.mp3\n");
-        QCOMPARE(paths(pl), QStringList{u"local.mp3"_s});
+        QCOMPARE(paths(pl), QStringList{path(u"local.mp3"_s)});
         QVERIFY(pl.get_songs().first().title.isEmpty());
     }
 
     void utf8_bom_before_header()
     {
         auto pl = make_playlist("\xEF\xBB\xBF#EXTM3U\n#EXTINF:10,Artist - Title\none.mp3\n");
-        QCOMPARE(paths(pl), QStringList{u"one.mp3"_s});
+        QCOMPARE(paths(pl), QStringList{path(u"one.mp3"_s)});
         QCOMPARE(pl.get_songs().first().title, u"Title"_s);
     }
 
@@ -211,7 +212,7 @@ private slots:
         const Song& s = pl.get_songs().first();
         QCOMPARE(s.artist, u"Björk"_s);
         QCOMPARE(s.title, u"Jóga"_s);
-        QCOMPARE(s.path, u"Björk/Jóga.flac"_s);
+        QCOMPARE(s.path, path(u"Björk/Jóga.flac"_s));
     }
 
     void hyphenated_artist()
@@ -228,13 +229,40 @@ private slots:
                                 "#EXTINF:10,Artist - Title\n"
                                 "#EXTALB:Some Album\n"
                                 "one.mp3\n");
-        QCOMPARE(paths(pl), QStringList{u"one.mp3"_s});
+        QCOMPARE(paths(pl), QStringList{path(u"one.mp3"_s)});
         QCOMPARE(pl.get_songs().first().title, u"Title"_s);
         QCOMPARE(pl.get_songs().first().duration_sec, 10u);
     }
 
     // Not tested: "#EXTINF,x:y" (comma before colon). It currently hits a negative
     // QString::sliced() length (review #5), which asserts in debug builds and is UB in release.
+
+    // --- Path normalization -------------------------------------------------------
+    // Entries resolve against the playlist's directory while parsing, so they match the
+    // absolute paths a directory scan produces even if the playlist is never tagged
+
+    void dot_segments_are_removed()
+    {
+        // Expected values are spelled out already clean rather than built with
+        // QDir::cleanPath, so the test doesn't reuse the logic it is checking
+        QVERIFY(QDir(tmp->path()).mkpath(u"lists"_s));
+        auto pl = make_playlist("./a.mp3\n../music/b.mp3\nsub/../c.mp3\n/abs/./x/../d.ogg\n",
+                                u"lists/list.m3u"_s);
+        QCOMPARE(paths(pl),
+                 (QStringList{path(u"lists/a.mp3"_s),
+                              path(u"music/b.mp3"_s),
+                              path(u"lists/c.mp3"_s),
+                              u"/abs/d.ogg"_s}));
+    }
+
+    void spellings_of_one_file_normalize_equal()
+    {
+        // Playlist membership is counted by comparing paths, so every way of
+        // writing the same file must produce the identical string
+        const QByteArray absolute = path(u"a.mp3"_s).toUtf8();
+        auto pl = make_playlist("a.mp3\n./a.mp3\nsub/../a.mp3\n" + absolute + "\n");
+        QCOMPARE(paths(pl), QStringList(4, path(u"a.mp3"_s)));
+    }
 
     // --- Merging TagLib metadata (tag_all_songs) ----------------------------------
 
@@ -306,13 +334,15 @@ private slots:
 
     void constructor_only_parses()
     {
-        // Tagging is a separate async step now; a fresh Playlist holds M3U data only
+        // Tagging is a separate async step now; a fresh Playlist holds M3U data only,
+        // but its paths must already be absolute so untagged playlists can be matched
         QVERIFY(testutils::write_silent_wav(path(u"song.wav"_s), 2));
         QVERIFY(testutils::write_tags(path(u"song.wav"_s), {.title = u"Tag Title"_s}));
 
         auto pl = make_playlist("#EXTM3U\n#EXTINF:999,M3U Artist - M3U Title\nsong.wav\n");
         QCOMPARE(pl.get_songs().first().title, u"M3U Title"_s);
         QCOMPARE(pl.get_songs().first().duration_sec, 999u);
+        QCOMPARE(pl.get_songs().first().path, path(u"song.wav"_s));
     }
 
     void tag_all_songs_does_not_modify_playlist()
@@ -346,7 +376,7 @@ private slots:
         QCOMPARE(pl.get_songs().size(), count);
         for(int i = 0; i < count; i++)
         {
-            QCOMPARE(pl.get_songs().at(i).path, QString(u"song%1.wav"_s).arg(i));
+            QCOMPARE(pl.get_songs().at(i).path, path(QString(u"song%1.wav"_s).arg(i)));
             QCOMPARE(pl.get_songs().at(i).title, QString(u"Title %1"_s).arg(i));
         }
     }
