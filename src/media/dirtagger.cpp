@@ -106,7 +106,7 @@ void DirTagger::start(QStringList paths)
 
 void DirTagger::add_song_batch(int begin, int end)
 {
-    QVector<Song> batch;
+    QList<Song> batch;
     for(int i = begin; i < end; i++)
     {
         if(auto s = watcher.resultAt(i))

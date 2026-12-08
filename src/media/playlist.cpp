@@ -29,7 +29,7 @@ bool Playlist::empty() const
     return songs.empty();
 }
 
-const QVector<Song>& Playlist::get_songs() const
+const QList<Song>& Playlist::get_songs() const
 {
     return songs;
 }
@@ -47,7 +47,7 @@ const QHash<QString, qsizetype>& Playlist::get_song_histogram()
     return song_histogram;
 }
 
-void Playlist::set_songs(QVector<Song> other)
+void Playlist::set_songs(QList<Song> other)
 {
     songs = std::move(other);
     // NOTE: set_songs() is used w/ tagged copy, so we can set is_tagged here

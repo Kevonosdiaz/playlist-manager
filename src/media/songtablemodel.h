@@ -5,7 +5,7 @@
 #include <QAbstractTableModel>
 #include <QPixmap>
 #include <QString>
-#include <QVector>
+#include <QList>
 
 // Custom model for specific sorting features in song viewer
 class SongTableModel : public QAbstractTableModel
@@ -35,11 +35,11 @@ public:
                         int             role = Qt::DisplayRole) const override;
     void     sort(int column, Qt::SortOrder order) override;
 
-    void set_songs(QVector<Song> other_songs);
-    void add_songs(QVector<Song> other_songs);
+    void set_songs(QList<Song> other_songs);
+    void add_songs(QList<Song> other_songs);
 
 private:
-    QVector<Song> songs;
+    QList<Song> songs;
 };
 
 #endif /* SONGTABLEMODEL_H */

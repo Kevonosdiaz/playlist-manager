@@ -109,7 +109,7 @@ int PlaylistModel::find(const QString& path) const
     return -1;
 }
 
-void PlaylistModel::set_songs(int row, QVector<Song> other_songs)
+void PlaylistModel::set_songs(int row, QList<Song> other_songs)
 {
     // TODO: emit and use dataChanged signal
     if(row >= playlists.size())

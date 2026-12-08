@@ -129,7 +129,7 @@ void SongTableModel::sort(int column, Qt::SortOrder order)
 }
 
 // Replace the currently stored songs with other_songs
-void SongTableModel::set_songs(QVector<Song> other_songs)
+void SongTableModel::set_songs(QList<Song> other_songs)
 {
     beginResetModel();
     songs = std::move(other_songs);
@@ -137,7 +137,7 @@ void SongTableModel::set_songs(QVector<Song> other_songs)
 }
 
 // Append other_songs onto songs
-void SongTableModel::add_songs(QVector<Song> other_songs)
+void SongTableModel::add_songs(QList<Song> other_songs)
 {
     if(other_songs.empty())
         return;

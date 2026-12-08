@@ -5,16 +5,16 @@
 #include <QFuture>
 #include <QHash>
 #include <QString>
-#include <QVector>
+#include <QList>
 
 class Playlist
 {
 public:
     explicit Playlist(const QString& filepath);
     bool                             empty() const;
-    const QVector<Song>&             get_songs() const;
+    const QList<Song>&             get_songs() const;
     const QHash<QString, qsizetype>& get_song_histogram();
-    void                             set_songs(QVector<Song> other);
+    void                             set_songs(QList<Song> other);
     QString                          get_name() const;
     QString                          get_path() const;
     QFuture<Song>                    tag_all_songs() const;
@@ -27,7 +27,7 @@ private:
     QString                   name;
     bool                      is_ext    = false;
     bool                      is_tagged = false;
-    QVector<Song>             songs;
+    QList<Song>             songs;
     QHash<QString, qsizetype> song_histogram;
 
     void        parse_m3u();
