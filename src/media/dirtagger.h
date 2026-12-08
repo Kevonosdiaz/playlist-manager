@@ -5,7 +5,6 @@
 #include "songtablemodel.h"
 
 #include <QFutureWatcher>
-#include <QList>
 #include <QObject>
 #include <QQueue>
 #include <QSet>
