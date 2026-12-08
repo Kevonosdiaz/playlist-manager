@@ -7,7 +7,7 @@
 namespace
 {
     // Helper to convert seconds to min:sec format
-    QString format_duration_seconds(uint32_t sec)
+    QString format_duration_seconds(qsizetype sec)
     {
         std::chrono::seconds duration(sec);
         if(sec >= 3600)
@@ -47,6 +47,8 @@ QVariant SongTableModel::data(const QModelIndex& idx, int role) const
     case Qt::DisplayRole:
         switch(col)
         {
+        case NumCopies:
+            return song.num_copies;
         case Title:
             return song.title;
         case Artist:
@@ -86,6 +88,8 @@ QVariant SongTableModel::headerData(int section, Qt::Orientation orientation, in
     Column col = static_cast<Column>(section);
     switch(col)
     {
+    case NumCopies:
+        return "# in Playlist";
     case AlbumArt:
         return "Cover";
     case Title:
@@ -110,6 +114,8 @@ void SongTableModel::sort(int column, Qt::SortOrder order)
     std::sort(songs.begin(), songs.end(), [&](const Song& a, const Song& b) {
         switch(col)
         {
+        case NumCopies:
+            return asc ? a.num_copies < b.num_copies : b.num_copies < a.num_copies;
         case Title:
             return asc ? a.title < b.title : b.title < a.title;
         case Artist:

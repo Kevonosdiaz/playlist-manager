@@ -78,7 +78,7 @@ private slots:
     {
         SongTableModel m;
         const QStringList expected{
-            u"Cover"_s, u"Title"_s, u"Artist"_s, u"Album"_s, u"Length"_s, u"Track"_s};
+            u"# in Playlist"_s, u"Cover"_s, u"Title"_s, u"Artist"_s, u"Album"_s, u"Length"_s, u"Track"_s};
         for(int c = 0; c < m.columnCount(); ++c)
             QCOMPARE(m.headerData(c, Qt::Horizontal).toString(), expected.at(c));
 

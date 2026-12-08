@@ -3,14 +3,14 @@
 
 #include <QImage>
 #include <QString>
-#include <cstdint>
 
 struct Song
 {
-    QString  title, artist, album, path;
-    QImage   cover;
-    uint32_t duration_sec = 0;
-    uint32_t track        = 0;
+    QString   title, artist, album, path;
+    QImage    cover;
+    qsizetype num_copies   = 0;
+    qsizetype duration_sec = 0;
+    qsizetype track        = 0;
 };
 
 #endif /* SONG_H */

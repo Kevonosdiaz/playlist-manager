@@ -13,7 +13,7 @@ public:
     explicit Playlist(const QString& filepath);
     bool                             empty() const;
     const QList<Song>&               get_songs() const;
-    const QHash<QString, qsizetype>& get_song_histogram();
+    const QHash<QString, qsizetype>& get_song_histogram() const;
     void                             set_songs(QList<Song> other);
     QString                          get_name() const;
     QString                          get_path() const;
@@ -22,13 +22,13 @@ public:
     bool                             tagged() const;
 
 private:
-    inline static uint32_t    num_playlists = 0;
-    QString                   fp;
-    QString                   name;
-    bool                      is_ext    = false;
-    bool                      is_tagged = false;
-    QList<Song>               songs;
-    QHash<QString, qsizetype> song_histogram;
+    inline static uint32_t            num_playlists = 0;
+    QString                           fp;
+    QString                           name;
+    bool                              is_ext    = false;
+    bool                              is_tagged = false;
+    QList<Song>                       songs;
+    mutable QHash<QString, qsizetype> song_histogram;
 
     void        parse_m3u();
     static Song tag_song(Song s);

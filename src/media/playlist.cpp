@@ -34,7 +34,7 @@ const QList<Song>& Playlist::get_songs() const
     return songs;
 }
 
-const QHash<QString, qsizetype>& Playlist::get_song_histogram()
+const QHash<QString, qsizetype>& Playlist::get_song_histogram() const
 {
     // Reuse previously computed histogram
     if(!song_histogram.isEmpty())
@@ -52,6 +52,7 @@ void Playlist::set_songs(QList<Song> other)
     songs = std::move(other);
     // NOTE: set_songs() is used w/ tagged copy, so we can set is_tagged here
     is_tagged = true;
+    song_histogram.clear();
 }
 
 QString Playlist::get_name() const

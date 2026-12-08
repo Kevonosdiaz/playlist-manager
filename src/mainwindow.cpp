@@ -416,6 +416,7 @@ void MainWindow::load_dir_to_songviewer(const QString& dirpath)
     bool recursive_mode = Settings::get_recursive_mode();
     bool append_mode    = Settings::get_append_mode();
 
+    // Concurrently handle scanning dir and tagging files; DirTagger communicates back with signals
     bool res = dir_tagger->request_dir(dirpath, recursive_mode, append_mode);
 
     // Display text if directory is being tagged
