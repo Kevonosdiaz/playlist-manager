@@ -3,9 +3,9 @@
 
 #include "song.h"
 #include <QAbstractTableModel>
+#include <QList>
 #include <QPixmap>
 #include <QString>
-#include <QList>
 
 // Custom model for specific sorting features in song viewer
 class SongTableModel : public QAbstractTableModel

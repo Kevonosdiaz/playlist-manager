@@ -4,15 +4,15 @@
 #include "song.h"
 #include <QFuture>
 #include <QHash>
-#include <QString>
 #include <QList>
+#include <QString>
 
 class Playlist
 {
 public:
     explicit Playlist(const QString& filepath);
     bool                             empty() const;
-    const QList<Song>&             get_songs() const;
+    const QList<Song>&               get_songs() const;
     const QHash<QString, qsizetype>& get_song_histogram();
     void                             set_songs(QList<Song> other);
     QString                          get_name() const;
@@ -27,7 +27,7 @@ private:
     QString                   name;
     bool                      is_ext    = false;
     bool                      is_tagged = false;
-    QList<Song>             songs;
+    QList<Song>               songs;
     QHash<QString, qsizetype> song_histogram;
 
     void        parse_m3u();
