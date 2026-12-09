@@ -99,6 +99,11 @@ QModelIndex PlaylistModel::last() const
     return rowCount() > 0 ? index(rowCount() - 1) : QModelIndex();
 }
 
+QModelIndex PlaylistModel::get_edit_target()
+{
+    return edit_target;
+}
+
 int PlaylistModel::find(const QString& path) const
 {
     for(int i = 0; i < playlists.size(); ++i)

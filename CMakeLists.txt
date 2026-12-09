@@ -30,8 +30,6 @@ qt_add_library(playlist-manager-core STATIC
     src/media/playlistmodel.cpp
     src/media/playlisttagger.h
     src/media/playlisttagger.cpp
-    src/media/playlistutils.h
-    src/media/playlistutils.cpp
     src/media/dirscan.h
     src/media/dirscan.cpp
     src/media/dirtagger.h

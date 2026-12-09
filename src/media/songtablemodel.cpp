@@ -154,3 +154,15 @@ void SongTableModel::add_songs(QList<Song> other_songs)
     songs.append(std::move(other_songs));
     endInsertRows();
 }
+
+// NOTE: We may want to switch to using a data structure like a
+// QHash mapping song path -> num copies, instead of baking it into Song
+void SongTableModel::set_num_copies_in_playlist(const Playlist& pl)
+{
+    const auto& histogram = pl.get_song_histogram();
+    for(Song& s : songs)
+    {
+        if(histogram.contains(s.path))
+            s.num_copies = histogram.value(s.path);
+    }
+}

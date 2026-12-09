@@ -27,7 +27,7 @@ public:
     const Playlist& at(int row) const;
     QModelIndex     first() const;
     QModelIndex     last() const;
-    QModelIndex     get_edit_target(const QModelIndex& target);
+    QModelIndex     get_edit_target();
     int             find(const QString& path) const;
     void            set_songs(int row, QList<Song> other_songs);
     void            save_playlists();

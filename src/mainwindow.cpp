@@ -344,15 +344,25 @@ void MainWindow::setup_model_view_connections()
 
     connect(dir_tagger, &DirTagger::clear_songviewer, this, &MainWindow::clear_songviewer);
 
-    connect(playlist_tagger, &PlaylistTagger::started, this, [this]() {
-        logger::sb_log(ui->statusbar, QString(u"Loading playlist..."_s), LogLevel::Info, 0);
-    });
-
     connect(dir_tagger, &DirTagger::dir_tagged, this, [this](int song_count) {
         // Sort, resize cols, etc.
+        const auto edit_target = playlist_model->get_edit_target();
+        if(edit_target.isValid())
+        {
+            const Playlist& pl = playlist_model->at(edit_target.row());
+            qDebug() << pl.empty();
+            // NOTE: If append mode is on, this can repeat work on previous songs
+            if(!pl.empty())
+                song_model->set_num_copies_in_playlist(
+                    playlist_model->at(playlist_model->get_edit_target().row()));
+        }
         ui->songViewer->sortByColumn(SongTableModel::Title, Qt::AscendingOrder);
         fit_song_columns_to_contents();
         logger::sb_log(ui->statusbar, QString("Loaded %1 song(s)").arg(song_count), LogLevel::Info);
+    });
+
+    connect(playlist_tagger, &PlaylistTagger::started, this, [this]() {
+        logger::sb_log(ui->statusbar, QString(u"Loading playlist..."_s), LogLevel::Info, 0);
     });
 
     connect(playlist_tagger,
@@ -404,6 +414,7 @@ void MainWindow::delete_playlist(const QModelIndex& idx)
 }
 
 // Scan song files into Song structs and load into SongTableModel
+// Does not immediately load; DirTagger concurrently tags all first before signalling finished
 void MainWindow::load_dir_to_songviewer(const QString& dirpath)
 {
     // Clear any open playlist

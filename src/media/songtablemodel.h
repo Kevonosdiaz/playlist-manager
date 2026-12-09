@@ -1,6 +1,7 @@
 #ifndef SONGTABLEMODEL_H
 #define SONGTABLEMODEL_H
 
+#include "playlist.h"
 #include "song.h"
 #include <QAbstractTableModel>
 #include <QList>
@@ -38,6 +39,7 @@ public:
 
     void set_songs(QList<Song> other_songs);
     void add_songs(QList<Song> other_songs);
+    void set_num_copies_in_playlist(const Playlist& pl);
 
 private:
     QList<Song> songs;
