@@ -356,7 +356,6 @@ void MainWindow::setup_model_view_connections()
         if(edit_target.isValid())
         {
             const Playlist& pl = playlist_model->at(edit_target.row());
-            qDebug() << pl.empty();
             // NOTE: If append mode is on, this can repeat work on previous songs
             if(!pl.empty())
                 song_model->set_num_copies_in_playlist(
