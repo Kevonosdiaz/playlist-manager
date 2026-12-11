@@ -319,7 +319,7 @@ void MainWindow::setup_model_view_connections()
             this,
             [this](const QModelIndex& target) {
                 const bool valid = target.isValid();
-                ui->editLabel->setVisible(valid);
+                // ui->editLabel->setVisible(valid);
                 // Enable song count in playlist column only when editing
                 ui->songViewer->setColumnHidden(SongTableModel::Column::NumCopies, !valid);
 
@@ -328,8 +328,8 @@ void MainWindow::setup_model_view_connections()
                     return;
 
                 // Set new edit target
-                ui->editLabel->setText(
-                    default_edit_string.arg(playlist_model->at(target.row()).get_name()));
+                // ui->editLabel->setText(
+                //     default_edit_string.arg(playlist_model->at(target.row()).get_name()));
             });
 
     connect(

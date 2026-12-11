@@ -76,9 +76,14 @@ private slots:
 
     void horizontal_headers()
     {
-        SongTableModel m;
-        const QStringList expected{
-            u"# in Playlist"_s, u"Cover"_s, u"Title"_s, u"Artist"_s, u"Album"_s, u"Length"_s, u"Track"_s};
+        SongTableModel    m;
+        const QStringList expected{u"Cover"_s,
+                                   u"Title"_s,
+                                   u"Artist"_s,
+                                   u"Album"_s,
+                                   u"Length"_s,
+                                   u"Track"_s,
+                                   u"In Playlist"_s};
         for(int c = 0; c < m.columnCount(); ++c)
             QCOMPARE(m.headerData(c, Qt::Horizontal).toString(), expected.at(c));
 
@@ -201,8 +206,8 @@ private slots:
         QCOMPARE(insert_spy.count(), 1);
         const auto args = insert_spy.takeFirst();
         QVERIFY(!args.at(0).value<QModelIndex>().isValid()); // parent
-        QCOMPARE(args.at(1).toInt(), 1);                     // first
-        QCOMPARE(args.at(2).toInt(), 2);                     // last
+        QCOMPARE(args.at(1).toInt(), 1); // first
+        QCOMPARE(args.at(2).toInt(), 2); // last
     }
 
     void add_songs_to_empty_model()
@@ -283,7 +288,8 @@ private slots:
         m.sort(Col::Title, Qt::AscendingOrder);
 
         QCOMPARE(changed_spy.count(), 1);
-        QEXPECT_FAIL("", "Review #3: sort() emits layoutChanged without layoutAboutToBeChanged", Abort);
+        QEXPECT_FAIL(
+            "", "Review #3: sort() emits layoutChanged without layoutAboutToBeChanged", Abort);
         QCOMPARE(about_spy.count(), 1);
     }
 

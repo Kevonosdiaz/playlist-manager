@@ -17,13 +17,13 @@ public:
     // NOTE: Columns is a sentinel value
     enum Column
     {
-        NumCopies = 0,
-        AlbumArt,
+        AlbumArt = 0,
         Title,
         Artist,
         Album,
         Length,
         Track,
+        NumCopies,
         Columns
     };
 

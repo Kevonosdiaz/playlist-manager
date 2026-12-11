@@ -88,8 +88,6 @@ QVariant SongTableModel::headerData(int section, Qt::Orientation orientation, in
     Column col = static_cast<Column>(section);
     switch(col)
     {
-    case NumCopies:
-        return "# in Playlist";
     case AlbumArt:
         return "Cover";
     case Title:
@@ -102,6 +100,8 @@ QVariant SongTableModel::headerData(int section, Qt::Orientation orientation, in
         return "Length";
     case Track:
         return "Track";
+    case NumCopies:
+        return "In Playlist";
     default:
         return {};
     }
