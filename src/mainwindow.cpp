@@ -263,6 +263,8 @@ void MainWindow::setup_views()
     hh->setDefaultAlignment(Qt::AlignLeft);
     hh->setSortIndicatorShown(true);
     ui->songViewer->setWordWrap(false);
+    // Hide # copies in playlist column until playlist enters edit mode
+    ui->songViewer->setColumnHidden(SongTableModel::Column::NumCopies, true);
 
     // Setup file explorer (QTreeView)
     ui->fileExplorer->setModel(fs_model);
@@ -316,7 +318,11 @@ void MainWindow::setup_model_view_connections()
             &PlaylistModel::edit_target_changed,
             this,
             [this](const QModelIndex& target) {
-                ui->editLabel->setVisible(target.isValid());
+                const bool valid = target.isValid();
+                ui->editLabel->setVisible(valid);
+                // Enable song count in playlist column only when editing
+                ui->songViewer->setColumnHidden(SongTableModel::Column::NumCopies, !valid);
+
                 // Clear any existing mention of playlist being edited
                 if(!target.isValid())
                     return;
