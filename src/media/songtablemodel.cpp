@@ -134,6 +134,16 @@ void SongTableModel::sort(int column, Qt::SortOrder order)
     emit layoutChanged();
 }
 
+Song& SongTableModel::operator[](int row)
+{
+    return songs[row];
+}
+
+const Song& SongTableModel::at(int row) const
+{
+    return songs.at(row);
+}
+
 // Replace the currently stored songs with other_songs
 void SongTableModel::set_songs(QList<Song> other_songs)
 {

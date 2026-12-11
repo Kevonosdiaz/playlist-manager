@@ -15,6 +15,8 @@ public:
     const QList<Song>&               get_songs() const;
     const QHash<QString, qsizetype>& get_song_histogram() const;
     void                             set_songs(QList<Song> other);
+    void                             add_song(Song& song);
+    void                             remove_song(Song& song);
     QString                          get_name() const;
     QString                          get_path() const;
     QFuture<Song>                    tag_all_songs() const;

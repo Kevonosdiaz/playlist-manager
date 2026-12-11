@@ -29,17 +29,18 @@ public:
 
     explicit SongTableModel(QObject* parent = nullptr);
 
-    int      rowCount(const QModelIndex& parent = QModelIndex()) const override;
-    int      columnCount(const QModelIndex& parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
-    QVariant headerData(int             section,
-                        Qt::Orientation orientation,
-                        int             role = Qt::DisplayRole) const override;
-    void     sort(int column, Qt::SortOrder order) override;
-
-    void set_songs(QList<Song> other_songs);
-    void add_songs(QList<Song> other_songs);
-    void set_num_copies_in_playlist(const Playlist& pl);
+    int         rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int         columnCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant    data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    QVariant    headerData(int             section,
+                           Qt::Orientation orientation,
+                           int             role = Qt::DisplayRole) const override;
+    void        sort(int column, Qt::SortOrder order) override;
+    Song&       operator[](int row);
+    const Song& at(int row) const;
+    void        set_songs(QList<Song> other_songs);
+    void        add_songs(QList<Song> other_songs);
+    void        set_num_copies_in_playlist(const Playlist& pl);
 
 private:
     QList<Song> songs;

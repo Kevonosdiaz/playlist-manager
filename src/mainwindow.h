@@ -38,6 +38,7 @@ private slots:
     void toggle_appending_directory_scan(bool on);
     void open_playlist(const QModelIndex& idx);
     void show_playlist_ctx_menu(const QPoint& pos);
+    void show_songviewer_ctx_menu(const QPoint& pos);
 
 private:
     Ui::MainWindow*   ui;

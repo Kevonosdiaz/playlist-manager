@@ -55,6 +55,30 @@ void Playlist::set_songs(QList<Song> other)
     song_histogram.clear();
 }
 
+// Handling file addition/removal -> exceptions?
+// TODO:
+void Playlist::add_song(Song& song)
+{
+    auto histogram = get_song_histogram();
+    if(histogram.contains(song.path))
+    {
+    }
+    // Add to Playlist object (if new)
+    // Write change to Playlist's M3U file
+    // Update song histogram
+}
+
+void Playlist::remove_song(Song& song)
+{
+    auto histogram = get_song_histogram();
+    if(histogram.contains(song.path))
+    {
+    }
+    // Remove from Playlist object (if last copy)
+    // Write change to Playlist's M3U file
+    // Update song histogram
+}
+
 QString Playlist::get_name() const
 {
     return name;

@@ -217,6 +217,41 @@ void MainWindow::show_playlist_ctx_menu(const QPoint& pos)
     menu.exec(ui->playlistList->viewport()->mapToGlobal(pos));
 }
 
+void MainWindow::show_songviewer_ctx_menu(const QPoint& pos)
+{
+    const QModelIndex idx = ui->playlistList->indexAt(pos);
+    if(!idx.isValid())
+        return;
+    QMenu                       menu(this);
+    QMenu                       submenu(this);
+    const QPersistentModelIndex target{idx};
+
+    for(Playlist& pl : playlist_model->get_playlists())
+    {
+        // TODO: What if unable to add to playlist (e.g. no write access)?
+        submenu.addAction(pl.get_name(), this, [this, &pl, target] {
+            // First check for duplicate, in which case prompt user for confirmation
+            const auto& histogram = pl.get_song_histogram();
+            Song        s         = (*song_model)[target.row()];
+            if(histogram.contains(s.path))
+            {
+                const auto reply = QMessageBox::question(
+                    this,
+                    u"Add Duplicate Song"_s,
+                    u"Do you want to add %1 playlist \"%2\" (%3 in playlist)?"_s.arg(s.title)
+                        .arg(pl.get_name())
+                        .arg(histogram.value(s.path)));
+                if(reply == QMessageBox::No)
+                    return;
+            }
+            // TODO: Implement playlist add song
+            pl.add_song(s);
+        });
+    }
+    menu.addMenu(&submenu);
+    menu.exec(ui->songViewer->viewport()->mapToGlobal(pos));
+}
+
 // Initialize data models and configure properties
 void MainWindow::setup_models()
 {
@@ -248,6 +283,7 @@ void MainWindow::setup_views()
     // Setup song viewer (QTableView)
     ui->songViewer->setIconSize(QSize(ART_SIZE, ART_SIZE));
     ui->songViewer->setModel(song_model);
+    ui->songViewer->setContextMenuPolicy(Qt::ContextMenuPolicy::CustomContextMenu);
     ui->editLabel->setVisible(false);
 
     // Fix row height based on album art size, let non art columns be resized
@@ -302,6 +338,11 @@ void MainWindow::setup_menu_action_connections()
 
 void MainWindow::setup_model_view_connections()
 {
+    connect(ui->songViewer,
+            &QWidget::customContextMenuRequested,
+            this,
+            &MainWindow::show_songviewer_ctx_menu);
+
     connect(ui->playlistList->selectionModel(),
             &QItemSelectionModel::selectionChanged,
             this,
@@ -309,6 +350,7 @@ void MainWindow::setup_model_view_connections()
                 if(!selected.isEmpty())
                     open_playlist(selected.indexes().constFirst());
             });
+
     connect(ui->playlistList,
             &QWidget::customContextMenuRequested,
             this,

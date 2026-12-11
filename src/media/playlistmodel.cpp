@@ -123,6 +123,16 @@ void PlaylistModel::set_songs(int row, QList<Song> other_songs)
     pl.set_songs(std::move(other_songs));
 }
 
+QList<Playlist>& PlaylistModel::get_playlists()
+{
+    return playlists;
+}
+
+const QList<Playlist>& PlaylistModel::get_playlists() const
+{
+    return playlists;
+}
+
 void PlaylistModel::save_playlists()
 {
     QSettings s;

@@ -24,14 +24,16 @@ public:
     bool     setData(const QModelIndex& idx, const QVariant& val, int role = Qt::EditRole) override;
     bool     removeRows(int row, int count, const QModelIndex& parent = QModelIndex()) override;
     void     append(Playlist pl);
-    const Playlist& at(int row) const;
-    QModelIndex     first() const;
-    QModelIndex     last() const;
-    QModelIndex     get_edit_target();
-    int             find(const QString& path) const;
-    void            set_songs(int row, QList<Song> other_songs);
-    void            save_playlists();
-    void            restore_playlists();
+    const Playlist&        at(int row) const;
+    QModelIndex            first() const;
+    QModelIndex            last() const;
+    QModelIndex            get_edit_target();
+    int                    find(const QString& path) const;
+    void                   set_songs(int row, QList<Song> other_songs);
+    QList<Playlist>&       get_playlists();
+    const QList<Playlist>& get_playlists() const;
+    void                   save_playlists();
+    void                   restore_playlists();
 
 signals:
     void edit_target_changed(const QModelIndex& target);
