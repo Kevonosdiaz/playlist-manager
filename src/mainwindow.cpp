@@ -219,11 +219,11 @@ void MainWindow::show_playlist_ctx_menu(const QPoint& pos)
 
 void MainWindow::show_songviewer_ctx_menu(const QPoint& pos)
 {
-    const QModelIndex idx = ui->playlistList->indexAt(pos);
+    const QModelIndex idx = ui->songViewer->indexAt(pos);
     if(!idx.isValid())
         return;
     QMenu                       menu(this);
-    QMenu                       submenu(this);
+    QMenu                       submenu(u"Add to Playlist"_s, this);
     const QPersistentModelIndex target{idx};
 
     for(Playlist& pl : playlist_model->get_playlists())
@@ -238,7 +238,8 @@ void MainWindow::show_songviewer_ctx_menu(const QPoint& pos)
                 const auto reply = QMessageBox::question(
                     this,
                     u"Add Duplicate Song"_s,
-                    u"Do you want to add %1 playlist \"%2\" (%3 in playlist)?"_s.arg(s.title)
+                    u"Do you want to add duplicate \"%1\" to playlist \"%2\" (%3 in playlist)?"_s
+                        .arg(s.title)
                         .arg(pl.get_name())
                         .arg(histogram.value(s.path)));
                 if(reply == QMessageBox::No)
@@ -283,6 +284,7 @@ void MainWindow::setup_views()
     // Setup song viewer (QTableView)
     ui->songViewer->setIconSize(QSize(ART_SIZE, ART_SIZE));
     ui->songViewer->setModel(song_model);
+    ui->songViewer->setSelectionBehavior(QAbstractItemView::SelectRows);
     ui->songViewer->setContextMenuPolicy(Qt::ContextMenuPolicy::CustomContextMenu);
     ui->editLabel->setVisible(false);
 
@@ -339,7 +341,7 @@ void MainWindow::setup_menu_action_connections()
 void MainWindow::setup_model_view_connections()
 {
     connect(ui->songViewer,
-            &QWidget::customContextMenuRequested,
+            &QTableView::customContextMenuRequested,
             this,
             &MainWindow::show_songviewer_ctx_menu);
 

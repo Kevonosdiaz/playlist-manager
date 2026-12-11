@@ -47,8 +47,6 @@ QVariant SongTableModel::data(const QModelIndex& idx, int role) const
     case Qt::DisplayRole:
         switch(col)
         {
-        case NumCopies:
-            return song.num_copies;
         case Title:
             return song.title;
         case Artist:
@@ -59,6 +57,8 @@ QVariant SongTableModel::data(const QModelIndex& idx, int role) const
             return format_duration_seconds(song.duration_sec);
         case Track:
             return (song.track) ? song.track : QVariant{};
+        case NumCopies:
+            return song.num_copies;
         default:
             return QVariant{};
         }
@@ -114,8 +114,6 @@ void SongTableModel::sort(int column, Qt::SortOrder order)
     std::sort(songs.begin(), songs.end(), [&](const Song& a, const Song& b) {
         switch(col)
         {
-        case NumCopies:
-            return asc ? a.num_copies < b.num_copies : b.num_copies < a.num_copies;
         case Title:
             return asc ? a.title < b.title : b.title < a.title;
         case Artist:
@@ -126,6 +124,8 @@ void SongTableModel::sort(int column, Qt::SortOrder order)
             return asc ? a.duration_sec < b.duration_sec : b.duration_sec < a.duration_sec;
         case Track:
             return asc ? a.track < b.track : b.track < a.track;
+        case NumCopies:
+            return asc ? a.num_copies < b.num_copies : b.num_copies < a.num_copies;
         default:
             return false;
         }
