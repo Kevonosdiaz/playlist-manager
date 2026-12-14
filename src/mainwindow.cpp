@@ -229,9 +229,10 @@ void MainWindow::show_songviewer_ctx_menu(const QPoint& pos)
     for(Playlist& pl : playlist_model->get_playlists())
     {
         // TODO: What if unable to add to playlist (e.g. no write access)?
-        submenu.addAction(pl.get_name(), this, [this, &pl, target] {
+        Playlist* pl_ptr = &pl;
+        submenu.addAction(pl.get_name(), this, [this, pl_ptr, target] {
             // First check for duplicate, in which case prompt user for confirmation
-            const auto& histogram = pl.get_song_histogram();
+            const auto& histogram = pl_ptr->get_song_histogram();
             Song        s         = (*song_model)[target.row()];
             if(histogram.contains(s.path))
             {
@@ -240,13 +241,13 @@ void MainWindow::show_songviewer_ctx_menu(const QPoint& pos)
                     u"Add Duplicate Song"_s,
                     u"Do you want to add duplicate \"%1\" to playlist \"%2\" (%3 in playlist)?"_s
                         .arg(s.title)
-                        .arg(pl.get_name())
+                        .arg(pl_ptr->get_name())
                         .arg(histogram.value(s.path)));
                 if(reply == QMessageBox::No)
                     return;
             }
             // TODO: Implement playlist add song
-            pl.add_song(s);
+            pl_ptr->add_song(s);
         });
     }
     menu.addMenu(&submenu);
