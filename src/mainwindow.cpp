@@ -367,6 +367,14 @@ void MainWindow::setup_model_view_connections()
                 // Enable song count in playlist column only when editing
                 ui->songViewer->setColumnHidden(SongTableModel::Column::NumCopies, !valid);
 
+                // Handle dir load -> enable edit mode path
+                if(valid)
+                {
+                    const Playlist& pl = playlist_model->at(target.row());
+                    if(!pl.empty())
+                        song_model->set_num_copies_in_playlist(pl);
+                }
+
                 // Clear any existing mention of playlist being edited
                 if(!target.isValid())
                     return;
