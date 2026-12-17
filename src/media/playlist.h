@@ -7,6 +7,9 @@
 #include <QList>
 #include <QString>
 
+// Defines playlist as a wrapper around a QList<Song>, as well as
+// M3U parser and some functions for interacting with playlists
+
 class Playlist
 {
 public:
@@ -28,10 +31,12 @@ private:
     QString                           fp;
     QString                           name;
     bool                              is_ext    = false;
+    bool                              use_abs   = false;
     bool                              is_tagged = false;
     QList<Song>                       songs;
     mutable QHash<QString, qsizetype> song_histogram;
 
+    void        sample_m3u_style(const QStringList lines);
     void        parse_m3u();
     static Song tag_song(Song s);
 };
