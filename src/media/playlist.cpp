@@ -63,22 +63,26 @@ void Playlist::set_songs(QList<Song> other)
 void Playlist::add_song(Song& song)
 {
     auto histogram = get_song_histogram();
-    if(histogram.contains(song.path))
-    {
-    }
     // Add to Playlist object (if new)
+    if(!histogram.contains(song.path))
+    {
+        songs.append(song);
+    }
     // Write change to Playlist's M3U file
+    append_song_to_file(song);
+
     // Update song histogram
+    histogram[song.path]++;
 }
 
 void Playlist::remove_song(Song& song)
 {
     auto histogram = get_song_histogram();
-    if(histogram.contains(song.path))
-    {
-    }
     // Remove from Playlist object (if last copy)
-    // Write change to Playlist's M3U file
+    if(histogram.contains(song.path) && histogram.value(song.path) == 1)
+    {
+        // Write change to Playlist's M3U file
+    }
     // Update song histogram
 }
 
@@ -90,6 +94,13 @@ QString Playlist::get_name() const
 QString Playlist::get_path() const
 {
     return fp;
+}
+
+// Override data in Playlist.songs concurrently with TagLib provided metadata
+// Hooks up to a QFutureWatcher on GUI side in mainwindow to replace playlist songs
+QFuture<Song> Playlist::tag_all_songs() const
+{
+    return QtConcurrent::mapped(songs, [](const Song& s) { return tag_song(s); });
 }
 
 size_t Playlist::size() const
@@ -164,14 +175,12 @@ void Playlist::parse_m3u()
     QStringList lines;
     const QDir  base_dir(QFileInfo(fp).absolutePath());
     is_ext = false;
-    // TODO: Try to detect Carriage Return \r
-    // Not currently possible if using QIODevice::Text and QTextStream::readLine().
     if(f.open(QIODevice::ReadOnly | QIODevice::Text))
     {
         // Currently use UTF-8 encoding only
         // expected for .m3u8 but also most newer files
         QTextStream in(&f);
-        in.setEncoding(QStringConverter::Utf8);
+        in.setEncoding(encoding);
 
         // One pass just to load into a list/vector for easier parsing later
         while(!in.atEnd())
@@ -279,9 +288,47 @@ Song Playlist::tag_song(Song s)
     return s;
 }
 
-// Override data in Playlist.songs concurrently with TagLib provided metadata
-// Hooks up to a QFutureWatcher on GUI side in mainwindow to replace playlist songs
-QFuture<Song> Playlist::tag_all_songs() const
+// Return entry to write to M3U file, including #EXTINF data if EXTM3U
+QString Playlist::song_to_entry(Song& song)
 {
-    return QtConcurrent::mapped(songs, [](const Song& s) { return tag_song(s); });
+    if(!is_ext)
+        return song.path;
+
+    // If EXTM3U, return EXTINF entry line + path line
+    // #EXTINF:<dur>,<Artist - Title>
+    if(!song.artist.isEmpty() && !song.title.isEmpty())
+        return u"#EXTINF:%1,%2 - %3\n%4\n"_s.arg(song.duration_sec)
+            .arg(song.artist)
+            .arg(song.title)
+            .arg(song.path);
+
+    QString display_name = (!song.title.isEmpty()) ? song.title : song.path;
+    return u"#EXTINF:%1,%2\n%3\n"_s.arg(song.duration_sec).arg(display_name).arg(song.path);
+}
+
+// TODO: Write to QSaveFile instead?
+bool Playlist::append_song_to_file(Song& song)
+{
+    QFile f(fp);
+
+    if(!f.open(QIODevice::Append | QIODevice::WriteOnly | QIODevice::Text))
+    {
+        // Log out error adding song
+        return false;
+    }
+
+    // Append using existing style sampled from playlist
+    QString     entry = song_to_entry(song);
+    QTextStream out(&f);
+    out.setEncoding(encoding);
+    out << entry;
+    return true;
+}
+
+// TODO:
+bool Playlist::delete_song_from_file(Song& song)
+{
+    // Rewrite all lines except one instance of target song to QSaveFile
+    Q_UNUSED(song);
+    return true;
 }

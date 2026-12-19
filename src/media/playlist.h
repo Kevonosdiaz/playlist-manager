@@ -32,6 +32,7 @@ private:
     QString                           name;
     bool                              is_ext    = false;
     bool                              use_abs   = false;
+    QStringConverter::Encoding        encoding  = QStringConverter::Utf8;
     bool                              is_tagged = false;
     QList<Song>                       songs;
     mutable QHash<QString, qsizetype> song_histogram;
@@ -39,6 +40,9 @@ private:
     void        sample_m3u_style(const QStringList lines);
     void        parse_m3u();
     static Song tag_song(Song s);
+    QString     song_to_entry(Song& song);
+    bool        append_song_to_file(Song& song);
+    bool        delete_song_from_file(Song& song);
 };
 
 #endif /* PLAYLIST_H */
